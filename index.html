@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wft Pensioen oefenexamen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA the exam terminal: one question card, numbered answer keys, a question map like the CBE screen
+   PICTURE the question card itself, large, with the answer keys and the worked-out explanation
+   COLOUR deep transit green band, white card, lime-white highlight, coral for wrong, green for right
+   TYPE Inter Tight 700 for titles and figures, Inter for text
+   LAYOUT green band with title, mode and filters; card left, question map and score right; phone stacks band, card, map */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0d1412);--card:light-dark(#ffffff,#16201d);--ink:light-dark(#10201b,#e8efec);--mut:light-dark(#55665f,#9fb1aa);--line:light-dark(#d7e0dc,#2a3833);--band:#00463c;--lime:#e6f5c8;--ok:light-dark(#1d7a50,#5fd39a);--okbg:light-dark(#e3f4ea,#143327);--bad:light-dark(#c2412f,#ff8a77);--badbg:light-dark(#fde9e5,#3a1d18);--sel:light-dark(#e6f5c8,#2b3d1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.band{background:var(--band);color:#fff;padding:24px max(4vw,16px) 20px}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;color:#cfe3dc;max-width:60ch;font-size:15px}
+.modes{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:4px}
+.modes button{background:none;border:0;color:#fff;padding:10px 16px;border-radius:9px;min-height:44px;font-weight:600}
+.modes button[aria-pressed=true]{background:var(--lime);color:#00332b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chips button[aria-pressed=true]{background:#fff;color:#00332b;border-color:#fff;font-weight:600}
+.chips .n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.examinfo{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;color:#cfe3dc;font-size:15px}
+.examinfo b{color:#fff;font:700 22px/1 "Inter Tight",sans-serif;display:block;margin-bottom:2px}
+.main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-bottom:14px}
+.tag{border-radius:6px;padding:1px 8px;font-weight:600;font-size:13px;background:var(--sel);color:light-dark(#2d4a12,#d9f0b5)}
+.tag.r{background:light-dark(#fff1d6,#3b2e12);color:light-dark(#7a4d00,#ffd27a)}
+.tag.c{background:light-dark(#e3eefc,#16263b);color:light-dark(#1f4f8f,#9cc4ff)}
+.casus{border-left:4px solid var(--band);background:light-dark(#f1f6f4,#111a17);padding:12px 16px;border-radius:0 10px 10px 0;margin:0 0 18px;font-size:15px}
+.casus b{display:block;margin-bottom:4px}
+.q{font:600 clamp(19px,2.2vw,23px)/1.35 "Inter Tight",Inter,sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px}
+.opt:hover{border-color:var(--band)}
+.opt .k{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif;background:light-dark(#eef2f0,#22302b)}
+.opt.sel{border-color:var(--band);background:var(--sel)}
+.opt.sel .k{background:var(--band);color:#fff}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.good .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;border-radius:12px;padding:14px 18px;font-size:15px}
+.fb.ok{background:var(--okbg)}
+.fb.bad{background:var(--badbg)}
+.fb strong{display:block;margin-bottom:6px;font-size:16px}
+.fb.ok strong{color:var(--ok)}
+.fb.bad strong{color:var(--bad)}
+.fb p{margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+aside{display:grid;gap:16px;position:sticky;top:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h3{margin:0 0 10px;font:700 17px "Inter Tight",sans-serif}
+.score{font:700 44px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.score small{font-size:18px;color:var(--mut);font-weight:600}
+.bar{height:10px;border-radius:5px;background:light-dark(#e4ebe8,#24312c);margin:12px 0 6px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:5px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);left:68%}
+.small{font-size:14px;color:var(--mut);margin:0}
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.map button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:7px;font-size:13px;font-variant-numeric:tabular-nums;padding:0;min-height:30px}
+.map button.a{background:var(--sel);border-color:light-dark(#b7d48a,#4d6b2c)}
+.map button.g{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.map button.w{background:var(--badbg);border-color:var(--bad);color:var(--bad);font-weight:700}
+.map button.cur{outline:2px solid var(--band);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.result{text-align:left}
+.result .big{font:700 clamp(48px,8vw,72px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.verdict{display:inline-block;margin:10px 0 4px;padding:6px 14px;border-radius:999px;font-weight:700}
+.verdict.y{background:var(--okbg);color:var(--ok)}
+.verdict.n{background:var(--badbg);color:var(--bad)}
+.rows{display:grid;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.empty{color:var(--mut)}
+.fc{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,40px);min-height:260px;position:relative}
+.fc:hover{border-color:var(--band)}
+.fc .side{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.fc .front{font:600 clamp(21px,2.6vw,27px)/1.3 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.fc .back{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);font-size:17px;white-space:pre-line}
+.fc .hint{position:absolute;right:18px;bottom:14px;font-size:13px;color:var(--mut)}
+.fcbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.fcbtns .btn{min-height:52px}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.btn.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{font-size:13px;color:var(--mut);max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}aside{position:static}.map{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:600px){.map{grid-template-columns:repeat(8,minmax(0,1fr))}.opt{grid-template-columns:34px minmax(0,1fr);padding:10px}.opt .k{width:32px;height:32px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Wft Pensioen oefenen</h1>
+    <p class="sub">Kennis-, reken- en casusvragen op basis van de syllabussen 2026, met uitwerking bij elk antwoord.</p>
+   </div>
+   <div class="modes" role="group" aria-label="Modus">
+    <button id="m-oefen" aria-pressed="true">Oefenen</button>
+    <button id="m-examen" aria-pressed="false">Proefexamen</button>
+    <button id="m-flash" aria-pressed="false">Flashcards</button>
+   </div>
+  </div>
+  <div id="chips" class="chips"></div>
+  <div id="examinfo" class="examinfo" hidden></div>
+ </div>
+</header>
+<main class="main">
+ <section id="card" class="card" aria-live="polite"></section>
+ <aside id="side"></aside>
+</main>
+<p class="note">Zelfgeschreven oefenvragen in de stijl van het Wft-examen, geen officiële vragen van Impact of 360.academy. Bedragen voor 2026 komen uit de syllabussen; bedragen die als fictief zijn gemarkeerd (minimumloon, maximumdagloon) dienen alleen om te rekenen.</p>
+<script>
+{
+const C={
+marloes:{n:'Casus Marloes',t:'Marloes (44) werkt in loondienst bij een ICT-bedrijf. Haar salaris was in 2025 € 72.000 en is in 2026 € 75.000. Haar werkgever heeft de pensioenregeling omgezet naar een solidaire premieregeling onder de Wtp. De werkgever legt 16% van de pensioengrondslag in. De regeling kent een bijspaarmogelijkheid. Gebruik voor alle berekeningen een AOW-franchise van € 19.172.'},
+ahmed:{n:'Casus Ahmed en Sanne',t:'Ahmed (39) is plotseling overleden. Hij woonde ongehuwd samen met Sanne (36) en hun dochter Noor (7); er is een notarieel samenlevingscontract en Sanne is aangemeld als partner bij de pensioenuitvoerder. Ahmed verdiende € 58.000 en nam deel aan een solidaire premieregeling met partnerpensioen van 50% en wezenpensioen van 20% van het pensioengevend salaris (op risicobasis). Sanne werkt parttime en verdient bruto € 1.900 per maand. Fictieve bedragen: minimumloon € 2.300 per maand, maximale Anw-uitkering € 1.680 per maand.'},
+kees:{n:'Casus Kees',t:'Kees (52) was vrachtwagenplanner en verdiende € 54.000 per jaar (onder het maximumdagloon). Na 104 weken ziekte stelt het UWV vast dat hij 70% arbeidsongeschikt is. Herstel wordt op termijn niet uitgesloten. Zijn restverdiencapaciteit is vastgesteld op € 16.200 per jaar.'},
+bakkerij:{n:'Casus Bakkerij De Korenschoof bv',t:'De bv wil een nieuwe pensioenregeling voor haar 30 werknemers en vraagt jou om advies. Uit de balans per 31 december: vaste activa € 900.000; voorraden € 120.000; debiteuren € 180.000; liquide middelen € 60.000; eigen vermogen € 420.000; langlopende schulden € 600.000; kortlopende schulden € 240.000.'},
+erik:{n:'Casus dga Erik',t:'Erik (65) is directeur-grootaandeelhouder van Erik Holding bv. Hij heeft in 2017 zijn pensioen in eigen beheer omgezet in een oudedagsverplichting (ODV). De ODV staat nu voor € 330.000 op de balans. Zijn AOW-leeftijd is 67 jaar. Erik wil de uitkeringen direct, op 65-jarige leeftijd, laten ingaan.'},
+scheiding:{n:'Casus Linda en Bas',t:'Linda en Bas zijn op 1 maart 2014 getrouwd. Bas diende in januari 2026 een verzoek tot echtscheiding in; de scheiding is op 1 juni 2026 ingeschreven in de registers van de burgerlijke stand. Bas neemt deel aan een solidaire premieregeling. Zijn pensioenkapitaal: bij het huwelijk € 21.000, bij het indienen van het verzoek € 79.000, bij de inschrijving van de scheiding € 84.600. Er is niets afwijkends afgesproken.'},
+fatima:{n:'Casus Fatima',t:'Fatima wisselt van baan en wil haar opgebouwde pensioen meenemen. Bij haar oude verzekerde regeling is de afkoopwaarde op basis van de contractrente (3%) € 96.000. Op basis van de wettelijke rekenrente is de overdrachtswaarde € 104.500. Bij de nieuwe uitvoerder kost het inkopen van haar pensioen € 101.000.'},
+sven:{n:'Casus Sven',t:'Sven (41) is commercieel directeur in loondienst (geen dga). Zijn salaris was € 168.000 in 2025 en is € 172.000 in 2026. Hij neemt deel aan een solidaire premieregeling met een premie van 22% van de pensioengrondslag. Maximaal pensioengevend salaris 2026: € 137.800; AOW-franchise € 19.172.'},
+ineke:{n:'Casus Ineke',t:'Ineke bereikt binnenkort haar pensioendatum. Volgens haar pensioenoverzicht heeft zij recht op € 24.000 ouderdomspensioen per jaar; partnerpensioen op opbouwbasis heeft zij niet. Haar partner Jan heeft zelf weinig pensioen. Ineke wil Jan beter beschermen als zij eerder overlijdt.'},
+peter:{n:'Casus Peter',t:'Peter (58) is volledig arbeidsongeschikt geraakt; volgens zijn arts duurt dat zeker langer dan twaalf maanden. Hij heeft een lijfrenteverzekering met een afkoopwaarde van € 64.000, waarvan alle premies zijn afgetrokken. Zijn gemiddelde inkomen in de twee jaar daarvoor was lager dan de afkoopgrens. Daarnaast heeft hij bij een andere bank een lijfrentespaarrekening van € 4.200.'},
+groenhuis:{n:'Casus Groenhuis bv',t:'Groenhuis bv (25 werknemers) valt niet onder een verplicht bedrijfstakpensioenfonds. De directie wil een eenvoudige beschikbare premieregeling, zonder zelf risico te dragen en met lage kosten. Er is een ondernemingsraad. De pensioenregeling is niet in een cao geregeld.'}
+};
+const Q=[
+// ===== losse rekenvragen (1 punt)
+{t:'r',s:'Jaarruimte',q:'Willemijn (42) neemt deel aan een middelloonregeling die nog niet is omgezet naar de Wtp. Haar salaris over 2025 was € 62.000; daarnaast had zij in 2025 een bijtelling voor een auto van de zaak van € 4.800. Haar factor A over 2025 is € 1.100. Hoeveel is haar jaarruimte in 2026?',o:['€ 5.951','€ 7.391','€ 13.143'],a:1,u:'Oud stelsel: 30% × premiegrondslag − 6,27 × factor A. De bijtelling telt mee in de premiegrondslag.\nPremiegrondslag: € 62.000 + € 4.800 − € 19.172 = € 47.628\n30% × € 47.628 = € 14.288\n6,27 × € 1.100 = € 6.897\nJaarruimte: € 14.288 − € 6.897 = € 7.391.\nA vergeet de bijtelling, C vergeet de franchise.'},
+{t:'r',s:'Jaarruimte',q:'Ondernemer Gijs had in 2025 een winst uit onderneming (vóór ondernemersaftrek) van € 160.000. Hij bouwt geen pensioen op. Wat is zijn maximale jaarruimte in 2026?',o:['€ 41.340','€ 42.248','€ 35.589'],a:2,u:'Het inkomen telt mee tot maximaal € 137.800.\n30% × (€ 137.800 − € 19.172) = 30% × € 118.628 = € 35.588,40, afgerond in het voordeel: € 35.589.\nB rekent zonder plafond, A vergeet de franchise.'},
+{t:'r',s:'Reserveringsruimte',q:'Hanneke heeft de afgelopen tien jaar in totaal € 48.300 jaarruimte niet benut. Hoeveel kan zij in 2026 maximaal als reserveringsruimte benutten?',o:['€ 42.753','€ 48.300','€ 35.589'],a:0,u:'Niet-benutte jaarruimte van de afgelopen tien jaar mag worden ingehaald, maar de reserveringsruimte is in 2026 gemaximeerd op € 42.753. € 35.589 is het maximum van de jaarruimte, niet van de reserveringsruimte.'},
+{t:'r',s:'Bijspaarruimte',q:'Een werknemer heeft een pensioengevend salaris van € 58.000. De werkgever legt in een Wtp-premieregeling 18% van de pensioengrondslag in. Hoeveel bedraagt de fiscale bijspaarruimte per jaar (AOW-franchise € 19.172)?',o:['€ 4.659','€ 6.960','€ 11.648'],a:0,u:'Pensioengrondslag: € 58.000 − € 19.172 = € 38.828\nFiscaal maximum: 30% × € 38.828 = € 11.648\nWerkgeversinleg: 18% × € 38.828 = € 6.989\nBijspaarruimte: € 11.648 − € 6.989 = € 4.659.\nB rekent 12% over het salaris zonder franchise.'},
+{t:'r',s:'AOW',q:'Ingrid woonde tussen haar 17e en haar AOW-leeftijd van 67 in totaal 11 jaar in het buitenland. Een volledige AOW voor alleenstaanden is (fictief) € 1.580 bruto per maand. Hoeveel AOW ontvangt Ingrid als alleenstaande?',o:['€ 1.406,20','€ 1.232,40','€ 1.106,00'],a:1,u:'Per jaar zonder verzekering gaat 2% van de AOW af: 11 × 2% = 22%.\nIngrid krijgt 78% × € 1.580 = € 1.232,40.\nA rekent met 1% per jaar.'},
+{t:'r',s:'IVA',q:'Iris (49) verdiende € 92.000 toen zij ziek werd en wordt volledig en duurzaam arbeidsongeschikt verklaard. Stel het maximumdagloon op jaarbasis (fictief) op € 75.000. Hoe hoog is haar IVA-uitkering per jaar?',o:['€ 69.000','€ 52.500','€ 56.250'],a:2,u:'De IVA is 75% van het laatstverdiende loon, gemaximeerd op het maximumdagloon.\n75% × € 75.000 = € 56.250.\nA vergeet het maximum, B gebruikt 70% (WGA-percentage).'},
+{t:'r',s:'IVA',q:'Carla ontvangt een IVA-uitkering op basis van een laatstverdiend loon van € 40.000. Zij gaat toch nog € 6.000 per jaar verdienen. Hoe hoog wordt haar IVA-uitkering?',o:['€ 25.800','€ 24.000','€ 28.000'],a:0,u:'Inkomsten naast de IVA worden voor 70% gekort.\n75% × € 40.000 = € 30.000\nKorting: 70% × € 6.000 = € 4.200\nIVA: € 30.000 − € 4.200 = € 25.800.'},
+{t:'r',s:'WGA',q:'Na afloop van zijn loongerelateerde WGA-uitkering benut Rob minder dan 50% van zijn restverdiencapaciteit. Hij is 60% arbeidsongeschikt. Het minimumloon is (fictief) € 2.300 per maand. Hoe hoog is zijn WGA-vervolguitkering per maand?',o:['€ 805','€ 966','€ 1.380'],a:1,u:'Bij minder dan 50% benutting volgt de WGA-vervolguitkering: een percentage van het minimumloon, afhankelijk van de arbeidsongeschiktheidsklasse. 35-45%: 28%; 45-55%: 35%; 55-65%: 42%; 65-80%: 50,75%.\nBij 60%: 42% × € 2.300 = € 966.'},
+{t:'r',s:'Pensioenopbouw',q:'In een (nog niet omgezette) middelloonregeling geldt een opbouwpercentage van 1,75% en een franchise van € 19.172. Wat is de jaarlijkse pensioenaangroei bij een pensioengevend salaris van € 52.000?',o:['€ 910,00','€ 615,53','€ 574,49'],a:2,u:'Pensioengrondslag: € 52.000 − € 19.172 = € 32.828\nAangroei: 1,75% × € 32.828 = € 574,49.\nA vergeet de franchise, B rekent met 1,875%.'},
+{t:'r',s:'Partnerpensioen Wtp',q:'Een werknemer met een pensioengevend salaris van € 64.000 neemt deel aan een Wtp-regeling. Hoe hoog mag het partnerpensioen bij overlijden vóór de pensioendatum fiscaal maximaal zijn?',o:['€ 32.000','€ 22.414','€ 44.800'],a:0,u:'In het nieuwe stelsel is het partnerpensioen (op risicobasis) maximaal 50% van het pensioengevend salaris, zonder aftrek van de franchise: 50% × € 64.000 = € 32.000.\nC is de oude 70%-norm, B rekent met de pensioengrondslag.'},
+{t:'r',s:'RVU',q:'Een werkgever spreekt met een werknemer in een zwaar beroep een RVU-uitkering af van € 2.500 bruto per maand. De drempelvrijstelling is € 2.000 per maand. Hoeveel RVU-heffing betaalt de werkgever per maand?',o:['€ 1.300','€ 260','€ 0'],a:1,u:'Alleen het deel boven de drempelvrijstelling is belast met de pseudo-eindheffing van 52%.\n(€ 2.500 − € 2.000) × 52% = € 260.'},
+{t:'r',s:'Wtp-transitie',q:'Een werkgever heeft een middelloonregeling met een opbouwpercentage van 1,5%. Bij de overstap naar een Wtp-premieregeling wil hij hetzelfde ambitieniveau ten opzichte van het fiscale maximum aanhouden. Welke vlakke premie past daarbij?',o:['30%','24%','22,5%'],a:1,u:'Het fiscale maximum in middelloon was 1,875%. 1,5% / 1,875% = 80% van het maximum.\nIn de Wtp is het maximum 30%: 80% × 30% = 24%.'},
+{t:'r',s:'Anw',q:'Een nabestaande heeft recht op een Anw-uitkering van (fictief) € 1.680 bruto per maand. Zij ontvangt daarnaast een WW-uitkering van € 900 per maand. Hoeveel Anw ontvangt zij?',o:['€ 780','€ 1.080','€ 1.680'],a:0,u:'Een andere overheidsuitkering, zoals WW of WIA, wordt volledig op de Anw gekort: € 1.680 − € 900 = € 780. De vrijstelling van 50% van het minimumloon geldt alleen voor inkomen uit arbeid.'},
+{t:'r',s:'Dekkingsgraad',q:'Een pensioenfonds heeft een vermogen van € 11,5 miljard. De contante waarde van de verplichtingen is € 10 miljard. Wat is de dekkingsgraad?',o:['87%','115%','15%'],a:1,u:'Dekkingsgraad = vermogen / verplichtingen × 100% = 11,5 / 10 = 115%. Boven 100% heeft het fonds een buffer.'},
+// ===== losse kennisvragen (1 punt)
+{t:'k',s:'Wtp',q:'Een werkgever wil nieuwe werknemers pas na een aantal weken laten deelnemen aan de pensioenregeling. Wat is sinds de Wtp toegestaan?',o:['Een wachttijd van maximaal 26 weken','Een drempelperiode van maximaal acht weken, met opbouw met terugwerkende kracht','Een drempelperiode van maximaal acht weken, zonder opbouw over die periode'],a:1,u:'De wachttijd is afgeschaft. Een drempelperiode van maximaal acht weken mag nog; na afloop wordt alsnog vanaf de eerste werkdag pensioen opgebouwd. Gaat de werknemer binnen de drempelperiode weg, dan vervalt de opbouw over die periode.'},
+{t:'k',s:'Nabestaandenpensioen',q:'Een deelnemer gaat uit dienst en vindt niet direct een nieuwe baan. Hoe lang loopt het risicopartnerpensioen premievrij door als uitloopdekking (zonder WW of Ziektewet)?',o:['Drie of zes maanden','Twaalf maanden','Tot de pensioendatum'],a:0,u:'De Wtp kent een uitloopdekking van (maximaal) drie of zes maanden. Daarna kan de dekking doorlopen tijdens WW of Ziektewet, en vervolgens via uitruil uit het pensioenkapitaal.'},
+{t:'k',s:'Wtp-transitie',q:'Uiterlijk wanneer moeten pensioenregelingen zijn overgestapt naar het nieuwe stelsel (het invaarmoment)?',o:['1 juli 2026','1 januari 2027','1 januari 2028'],a:2,u:'De transitieperiode loopt tot uiterlijk 1 januari 2028.'},
+{t:'k',s:'Solidaire premieregeling',q:'Hoe groot mag de solidariteitsreserve in een solidaire premieregeling maximaal zijn?',o:['10% van het totale fondsvermogen','15% van het totale fondsvermogen','25% van het totale fondsvermogen'],a:1,u:'De collectieve solidariteitsreserve is maximaal 15% van het totale vermogen van de regeling.'},
+{t:'k',s:'Klachten',q:'Een deelnemer is het niet eens met de manier waarop zijn pensioenfonds het pensioenreglement uitvoert. De interne klachtenprocedure leverde niets op. Waar kan hij nu terecht?',o:['Bij het Kifid','Bij de Geschilleninstantie Pensioenfondsen (GIP), met daarin de Ombudsman Pensioenen','Alleen bij de rechter'],a:1,u:'Voor pensioenfondsen is er sinds 1 januari 2024 de GIP, met de Ombudsman Pensioenen voor bemiddeling. Het Kifid is er voor klachten over Wft-instellingen zoals verzekeraars en PPI\'s. De rechter blijft daarnaast altijd mogelijk.'},
+{t:'k',s:'Toezicht',q:'Welke toezichthouder controleert of een pensioenadviseur zich aan de gedragsregels uit de Wft houdt?',o:['De Nederlandsche Bank (DNB)','De Autoriteit Financiële Markten (AFM)','De Belastingdienst'],a:1,u:'De AFM houdt toezicht op gedrag en klantbescherming. DNB houdt toezicht op de financiële soliditeit van uitvoerders.'},
+{t:'k',s:'Pensioendriehoek',q:'Tussen welke partijen wordt het pensioenreglement (of de pensioenovereenkomst in polisvorm) gesloten of geldt het?',o:['Werkgever en werknemer','Werkgever en pensioenuitvoerder','Pensioenuitvoerder en werknemer'],a:2,u:'Pensioenovereenkomst: werkgever en werknemer. Uitvoeringsovereenkomst: werkgever en uitvoerder. Pensioenreglement: uitvoerder en werknemer.'},
+{t:'k',s:'Anw',q:'Een weduwnaar zonder kinderen jonger dan 18 jaar vraagt een Anw-uitkering aan. Onder welke voorwaarde heeft hij recht?',o:['Hij is ten minste 45% arbeidsongeschikt','Hij is ouder dan 50 jaar','Hij heeft geen inkomen uit arbeid'],a:0,u:'Recht op Anw bestaat als de nabestaande op de dag van overlijden een kind jonger dan 18 verzorgt, of ten minste 45% arbeidsongeschikt is.'},
+{t:'k',s:'AOW',q:'Hoe wordt de AOW gefinancierd?',o:['Via kapitaaldekking: elke verzekerde spaart voor zijn eigen uitkering','Via het omslagstelsel: premies van werkenden betalen de uitkeringen van datzelfde jaar','Via een beschikbare premieregeling'],a:1,u:'De AOW is een omslagstelsel: er wordt geen vermogen opgebouwd. Door de vergrijzing staat dat onder druk.'},
+{t:'k',s:'AOW',q:'Hoe beweegt de AOW-leeftijd mee met de levensverwachting?',o:['Eén jaar langere levensverwachting geeft één jaar hogere AOW-leeftijd','Eén jaar langere levensverwachting geeft acht maanden hogere AOW-leeftijd','De AOW-leeftijd ligt vast op 67 jaar'],a:1,u:'Sinds de koppeling geldt: een jaar extra levensverwachting leidt tot acht maanden later AOW. Ook de pensioenrichtleeftijd beweegt zo mee.'},
+{t:'k',s:'WIA',q:'Wanneer heeft een werknemer recht op een IVA-uitkering?',o:['Bij minimaal 35% arbeidsongeschiktheid','Bij minimaal 80% arbeidsongeschiktheid zonder of met geringe kans op herstel','Bij minimaal 80% arbeidsongeschiktheid, ook als herstel waarschijnlijk is'],a:1,u:'IVA vereist volledige (80% of meer) én duurzame arbeidsongeschiktheid. Is herstel niet uitgesloten, dan volgt de WGA.'},
+{t:'k',s:'WIA',q:'Een werknemer is na twee jaar ziekte 30% arbeidsongeschikt. Wat is het gevolg?',o:['Hij krijgt een WGA-uitkering','Hij krijgt geen WIA-uitkering; werkgever en werknemer zoeken samen naar passend werk','Hij krijgt een IVA-uitkering'],a:1,u:'Bij minder dan 35% loonverlies bestaat geen recht op WIA.'},
+{t:'k',s:'Fiscaal kader Wtp',q:'Welke premie telt mee voor de fiscale premiegrens van 30% van de pensioengrondslag in een Wtp-regeling?',o:['De totale premie voor het ouderdomspensioen, van werkgever en werknemer samen','Alleen de werkgeverspremie','De premie voor ouderdoms- én risicopartnerpensioen'],a:0,u:'Getoetst wordt de totale premie voor het ouderdomspensioen, inclusief de werknemersbijdrage. Risicopremies voor bijvoorbeeld partnerpensioen vallen in beginsel buiten de 30%.'},
+{t:'k',s:'Wezenpensioen',q:'Hoeveel mag het wezenpensioen voor een volle wees in de Wtp maximaal bedragen?',o:['14% van het ouderdomspensioen','20% van het pensioengevend salaris','40% van het pensioengevend salaris'],a:2,u:'Wezenpensioen: maximaal 20% van het pensioengevend salaris, voor een volle wees maximaal 40%. De 14% hoort bij het oude stelsel.'},
+{t:'k',s:'Keuzerechten',q:'Hoeveel van het pensioenkapitaal mag een deelnemer naar verwachting vanaf 1 januari 2029 ineens laten uitkeren op de pensioendatum?',o:['Maximaal 5%','Maximaal 10%','Maximaal 25%'],a:1,u:'Het bedrag ineens is maximaal 10% van de waarde van het ouderdomspensioen; de invoering wordt verwacht per 1 januari 2029.'},
+{t:'k',s:'Nettopensioen',q:'Een werkgever betaalt mee aan een nettopensioenregeling. Welke stelling is juist?',o:['De werkgeversbijdrage is onbelast','De werkgeversbijdrage is belast als loon en moet ook worden aangeboden aan werknemers die niet deelnemen','De uitkeringen worden belast in box 1'],a:1,u:'Bij nettopensioen is de premie niet aftrekbaar en de werkgeversbijdrage loon. Om ongelijke behandeling te voorkomen moet de bijdrage ook aan niet-deelnemers worden aangeboden. Het kapitaal is vrijgesteld in box 3 en de uitkeringen zijn onbelast.'},
+{t:'k',s:'Lijfrente',q:'Wat houdt de omkeerregel bij een lijfrente in?',o:['Inleg aftrekbaar, waarde vrijgesteld in box 3, uitkeringen belast in box 1','Inleg niet aftrekbaar, uitkeringen onbelast','Inleg aftrekbaar, waarde belast in box 3, uitkeringen onbelast'],a:0,u:'Volgens de omkeerregel is de inleg (binnen de jaarruimte) aftrekbaar, telt de waarde niet mee in box 3 en worden de uitkeringen later belast in box 1.'},
+{t:'k',s:'Kapitaalverzekering',q:'Een kapitaalverzekering uit 1995 (Brede Herwaardering) is niet verlengd en niet verhoogd. Wat geldt in box 3?',o:['Volledig belast','Vrijgesteld tot € 123.428 per persoon','Vrijgesteld tot € 207.500 per persoon'],a:1,u:'Kapitaalverzekeringen uit 1992 tot en met 2000 vallen in box 3, met een vrijstelling van € 123.428 per persoon in 2026. € 207.500 is de vrijstelling voor de KEW.'},
+{t:'k',s:'Overlijdensrisicoverzekering',q:'Hoe wordt een overlijdensrisicoverzekering fiscaal behandeld voor de inkomstenbelasting?',o:['Premie aftrekbaar, uitkering belast in box 1','Premie niet aftrekbaar, geen box 3-bezit, uitkering onbelast voor de inkomstenbelasting','Premie aftrekbaar, uitkering vrijgesteld'],a:1,u:'De ORV valt in box 3, maar er wordt geen vermogen opgebouwd, dus er is geen belast bezit. De premie is niet aftrekbaar en de uitkering is onbelast voor de IB. Erfbelasting kan wel verschuldigd zijn.'},
+{t:'k',s:'Overname',q:'Bij een overgang van onderneming heeft de overnemende werkgever zelf een pensioenregeling. Wat geldt dan voor de pensioenregeling van de overgekomen werknemers?',o:['Hun oude regeling gaat altijd mee','De overnemer mag zijn eigen regeling aanbieden; de oude pensioenregeling gaat dan niet mee (art. 7:664 BW)','De werknemers verliezen hun opgebouwde pensioen'],a:1,u:'Arbeidsvoorwaarden gaan bij overgang van onderneming mee (art. 7:663 BW), maar voor pensioen geldt een uitzondering: als de verkrijger een eigen regeling heeft en aanbiedt, geldt die. Opgebouwde aanspraken blijven bestaan.'},
+{t:'k',s:'Pensioentoezegging',q:'Is een werkgever wettelijk verplicht om zijn werknemers een pensioenregeling aan te bieden?',o:['Ja, altijd','Nee, tenzij hij valt onder een verplichtgesteld bedrijfstakpensioenfonds of een cao dit voorschrijft','Alleen bij meer dan 10 werknemers'],a:1,u:'Er is geen algemene wettelijke plicht. Een plicht kan wel volgen uit een verplichtstelling van een bpf, een cao of de arbeidsovereenkomst.'},
+{t:'k',s:'Premievrijstelling',q:'Na welke periode gaat de premievrijstelling bij arbeidsongeschiktheid in een pensioenregeling doorgaans in?',o:['Na 52 weken','Na 104 weken wachttijd','Direct bij ziekmelding'],a:1,u:'De premievrijstelling bij arbeidsongeschiktheid sluit aan op de WIA en gaat in na een wachttijd van 104 weken.'},
+{t:'k',s:'Lijfrente',q:'Aan welke voorwaarde moet een (bruto) tijdelijke oudedagslijfrente in 2026 voldoen?',o:['Looptijd minimaal vijf jaar en jaarlijkse uitkering maximaal € 27.192','Looptijd minimaal tien jaar, geen maximum','Ingang uiterlijk vijf jaar vóór de AOW-leeftijd'],a:0,u:'De tijdelijke oudedagslijfrente gaat in in het jaar van de AOW-leeftijd of in een van de vijf jaren daarna, loopt minimaal vijf jaar en is in 2026 gemaximeerd op € 27.192 per jaar.'},
+{t:'k',s:'Uitvoerders',q:'Wat is kenmerkend voor een algemeen pensioenfonds (APF)?',o:['Het voert alleen regelingen uit voor één beroepsgroep','Het kan meerdere collectiviteitskringen hebben waarvan het vermogen gescheiden is (ringfencing)','Het mag geen premieregelingen uitvoeren'],a:1,u:'Een APF voert regelingen uit voor meerdere werkgevers in afzonderlijke collectiviteitskringen. Het vermogen per kring is afgescheiden, zodat tekorten in de ene kring niet op de andere drukken.'},
+{t:'k',s:'Pensioenbegrippen',q:'Wat is het verschil tussen een wachttijd en een drempelperiode?',o:['Er is geen verschil','Over een wachttijd wordt nooit pensioen opgebouwd; na een drempelperiode wordt met terugwerkende kracht opgebouwd','Over een drempelperiode wordt nooit pensioen opgebouwd; na een wachttijd wel'],a:1,u:'De wachttijd is definitief verloren opbouwtijd (en sinds de Wtp verboden). Na een drempelperiode wordt opbouw vanaf de eerste werkdag alsnog toegekend.'},
+{t:'k',s:'Lijfrente',q:'Lotte (26) erft een bancair lijfrentekapitaal van haar vader en koopt een bancaire nabestaandenlijfrente. Welke looptijden zijn toegestaan?',o:['Minimaal vijf jaar','Vier jaar (tot haar 30e) of minimaal twintig jaar','Uitsluitend levenslang'],a:1,u:'Voor een bloedverwant jonger dan 30: minimaal vijf jaar maar niet langer dan tot het 30e jaar, óf minimaal twintig jaar. Lotte is over vier jaar 30, dus vier jaar of twintig jaar of langer.'},
+{t:'k',s:'Bedrijfstakpensioenfonds',q:'Wie stelt deelname aan een bedrijfstakpensioenfonds verplicht?',o:['De minister van Sociale Zaken en Werkgelegenheid, op verzoek van de sociale partners','De AFM','Het bestuur van het pensioenfonds zelf'],a:0,u:'Op verzoek van een representatief deel van de sociale partners kan de minister van SZW deelname verplicht stellen (Wet Bpf 2000). Werkgevers in de werkingssfeer moeten zich dan aansluiten.'},
+{t:'k',s:"Financiële ratio's",q:'Wat is de som van de debt ratio (vreemd vermogen / totaal vermogen) en de owned capital ratio (eigen vermogen / totaal vermogen)?',o:['Altijd 100%','Altijd 50%','Dat hangt af van de liquiditeit'],a:0,u:'Eigen en vreemd vermogen vormen samen het totale vermogen, dus de twee ratio\'s zijn samen altijd 1 (100%).'},
+{t:'k',s:'Wtp',q:'Welke premieregelingen kent het nieuwe pensioenstelsel?',o:['Eindloon-, middelloon- en premieregeling','De solidaire premieregeling, de flexibele premieregeling en (voor verzekeraars) de premie-uitkeringsovereenkomst','Alleen de solidaire premieregeling'],a:1,u:'In de Wtp zijn alleen premieovereenkomsten toegestaan: de solidaire en de flexibele premieregeling, plus de premie-uitkeringsovereenkomst bij verzekeraars. Uitkeringsovereenkomsten (eindloon, middelloon) zijn niet meer mogelijk voor nieuwe opbouw.'},
+{t:'k',s:'Waardeoverdracht',q:'Wanneer mag een werkgever een individuele waardeoverdracht weigeren vanwege de bijbetalingsverplichting?',o:['Als de bijbetaling hoger is dan € 15.000 óf hoger is dan 10% van de overdrachtswaarde','Als de bijbetaling hoger is dan € 15.000 én hoger is dan 10% van de overdrachtswaarde','Nooit'],a:1,u:'Beide voorwaarden moeten tegelijk gelden: meer dan € 15.000 én meer dan 10% van de overdrachtswaarde.'},
+// ===== professioneel gedrag (2 punten)
+{t:'k',pg:1,s:'Professioneel gedrag',q:'Rob (61) wil zijn lijfrenteverzekering afkopen om een camper te kopen. Jij weet dat hij daardoor over de hele afkoopwaarde inkomstenbelasting en 20% revisierente betaalt. Rob zegt: "Ik weet wat ik wil, regel het nou maar." Wat doe je?',o:['Je weigert mee te werken, omdat afkoop niet in zijn belang is','Je regelt de afkoop direct, want Rob is een volwassen klant en beslist zelf','Je legt de fiscale gevolgen en alternatieven helder uit en legt dat vast; wil Rob daarna nog steeds afkopen, dan leg je vast dat hij van je advies afwijkt'],a:2,u:'Je handelt in het belang van de klant door de gevolgen eerlijk en begrijpelijk uit te leggen en alternatieven te bespreken. De klant beslist uiteindelijk zelf; een afwijking van je advies leg je vast in het dossier.'},
+{t:'k',pg:1,s:'Professioneel gedrag',q:'Een werkgever vraagt je om in de voorlichting over de nieuwe Wtp-regeling alleen de voordelen te noemen en het risico van een dalende uitkering weg te laten, "om onrust te voorkomen". Wat doe je?',o:['Je doet wat de werkgever vraagt, want hij is je opdrachtgever','Je bespreekt met de werkgever dat informatie juist, duidelijk en evenwichtig moet zijn, inclusief de risico\'s, en je geeft geen eenzijdige voorlichting','Je geeft de voorlichting zoals gevraagd en stuurt de werknemers later een losse mail over de risico\'s'],a:1,u:'Informatie aan deelnemers moet correct, duidelijk en niet misleidend zijn. Risico\'s weglaten is in strijd met je zorgplicht en integriteit. Je gaat het gesprek aan met de werkgever en werkt niet mee aan eenzijdige voorlichting.'},
+// ===== casus (2 punten)
+{t:'r',c:'marloes',s:'Pensioengrondslag',q:'Wat is de pensioengrondslag van Marloes in 2026?',o:['€ 75.000','€ 55.828','€ 52.828'],a:1,u:'Pensioengrondslag = pensioengevend salaris − franchise = € 75.000 − € 19.172 = € 55.828. C gebruikt het salaris van 2025.'},
+{t:'r',c:'marloes',s:'Bijspaarruimte',q:'Hoeveel mag Marloes in 2026 maximaal vrijwillig bijsparen in de pensioenregeling?',o:['€ 10.500','€ 7.816','€ 16.748'],a:1,u:'Fiscaal maximum 30% − werkgeversinleg 16% = 14% van de pensioengrondslag.\n14% × € 55.828 = € 7.816.\nA rekent over het salaris zonder franchise, C is de volledige 30%.'},
+{t:'r',c:'marloes',s:'Jaarruimte',q:'Marloes wil daarnaast een lijfrente sluiten. Wat is haar jaarruimte in 2026? De werkgever betaalde in 2025 16% van haar toenmalige pensioengrondslag.',o:['€ 7.396','€ 7.816','€ 15.848'],a:0,u:'Wtp-formule: 30% × premiegrondslag − betaalde pensioenpremie, op basis van het jaar ervoor.\nPremiegrondslag 2025: € 72.000 − € 19.172 = € 52.828\n30% × € 52.828 = € 15.848\nBetaalde premie: 16% × € 52.828 = € 8.452\nJaarruimte: € 15.848 − € 8.452 = € 7.396.\nB gebruikt ten onrechte de gegevens van 2026.'},
+{t:'k',c:'marloes',s:'Reserveringsruimte',q:'Marloes benut haar jaarruimte van 2026 niet. Tot wanneer kan zij die nog inhalen via de reserveringsruimte?',o:['De komende zeven jaar','De komende tien jaar','Niet: niet-benutte jaarruimte vervalt direct'],a:1,u:'Sinds de Wtp kan niet-benutte jaarruimte van de afgelopen tien jaar worden ingehaald (voorheen zeven jaar), binnen het maximum van de reserveringsruimte.'},
+{t:'k',c:'ahmed',s:'Anw',q:'Heeft Sanne recht op een Anw-uitkering?',o:['Ja, omdat zij een kind jonger dan 18 jaar verzorgt; ongehuwd samenwonen telt mee','Nee, omdat zij niet getrouwd was met Ahmed','Nee, omdat zij inkomen uit arbeid heeft'],a:0,u:'Voor de Anw maakt het niet uit of partners gehuwd, geregistreerd of ongehuwd samenwonend waren. Sanne verzorgt Noor (7), dus zij voldoet. Haar loon leidt alleen tot een korting.'},
+{t:'r',c:'ahmed',s:'Anw',q:'Hoe hoog is de Anw-uitkering van Sanne na korting op haar loon?',o:['€ 1.430','€ 930','€ 1.180'],a:2,u:'Vrijstelling: 50% × € 2.300 = € 1.150\nKorting: 2/3 × (€ 1.900 − € 1.150) = 2/3 × € 750 = € 500\nAnw: € 1.680 − € 500 = € 1.180.\nA kort maar 1/3, B kort zonder 2/3-regel.'},
+{t:'k',c:'ahmed',s:'Partnerpensioen',q:'Hoeveel partnerpensioen ontvangt Sanne per jaar, en wat is het effect op haar Anw?',o:['€ 29.000; dit wordt niet op de Anw gekort','€ 29.000; dit wordt volledig op de Anw gekort','€ 19.414; dit wordt niet op de Anw gekort'],a:0,u:'Partnerpensioen in de Wtp: 50% × € 58.000 = € 29.000 (over het pensioengevend salaris, zonder franchise). Partnerpensioen uit een pensioenregeling wordt niet gekort op de Anw; alleen arbeidsinkomen en andere overheidsuitkeringen wel. C rekent over de grondslag (€ 58.000 − € 19.172).'},
+{t:'r',c:'ahmed',s:'Wezenpensioen',q:'Hoeveel wezenpensioen ontvangt Noor per jaar?',o:['€ 23.200','€ 11.600','€ 8.120'],a:1,u:'Wezenpensioen 20% × € 58.000 = € 11.600. Als ook Sanne zou overlijden, is Noor volle wees en mag het maximaal 40% (€ 23.200) zijn.'},
+{t:'k',c:'kees',s:'WIA',q:'Welke WIA-uitkering krijgt Kees?',o:['IVA, omdat hij meer dan 65% arbeidsongeschikt is','WGA, omdat hij 35% of meer arbeidsongeschikt is maar niet volledig en duurzaam','Geen, omdat hij nog restverdiencapaciteit heeft'],a:1,u:'IVA vereist 80% of meer én duurzaamheid. Kees is 70% arbeidsongeschikt en herstel is niet uitgesloten: hij valt onder de WGA.'},
+{t:'r',c:'kees',s:'WGA',q:'Kees werkt niet. Hoe hoog is zijn loongerelateerde WGA-uitkering per jaar vanaf de derde maand?',o:['€ 40.500','€ 37.800','€ 26.460'],a:1,u:'De eerste twee maanden 75%, daarna 70% van (oud loon − nieuw loon).\n70% × (€ 54.000 − € 0) = € 37.800.\nA is het percentage van de eerste twee maanden.'},
+{t:'r',c:'kees',s:'WGA',q:'Na de loongerelateerde fase verdient Kees € 9.000 per jaar. Welke uitkering krijgt hij, en hoe hoog is die?',o:['Een loonaanvullingsuitkering van € 26.460','Een loonaanvullingsuitkering van € 31.500','Een WGA-vervolguitkering op basis van het minimumloon'],a:0,u:'Kees benut € 9.000 van € 16.200 = 56% van zijn restverdiencapaciteit, dus 50% of meer: hij krijgt een loonaanvullingsuitkering.\n70% × (oud loon − restverdiencapaciteit) = 70% × (€ 54.000 − € 16.200) = € 26.460.\nB rekent met zijn werkelijke loon in plaats van de restverdiencapaciteit.'},
+{t:'r',c:'bakkerij',s:'Liquiditeit',q:'Wat is de current ratio van de bakkerij?',o:['1,0','1,5','3,75'],a:1,u:'Vlottende activa: € 120.000 + € 180.000 + € 60.000 = € 360.000\nCurrent ratio = € 360.000 / € 240.000 = 1,5. Dat ligt in de gezonde bandbreedte van 1,5 tot 2,0.'},
+{t:'r',c:'bakkerij',s:'Liquiditeit',q:'Wat is de quick ratio van de bakkerij?',o:['1,0','1,5','0,25'],a:0,u:'Quick ratio = (vlottende activa − voorraad) / kortlopende schulden = (€ 360.000 − € 120.000) / € 240.000 = 1,0. Een gezonde quick ratio is minimaal 1.'},
+{t:'r',c:'bakkerij',s:'Solvabiliteit',q:'Wat is de solvabiliteit van de bakkerij, berekend als eigen vermogen / totaal vermogen?',o:['70,0%','50,0%','33,3%'],a:2,u:'Totaal vermogen: € 420.000 + € 600.000 + € 240.000 = € 1.260.000\n€ 420.000 / € 1.260.000 = 33,3%.\nB deelt door het vreemd vermogen (€ 840.000); dat is de andere methode, met een norm van 100%.'},
+{t:'k',c:'bakkerij',s:'Adviestraject',q:'De directie wil de nieuwe regeling meteen royaal opzetten, inclusief een flinke backservice-koopsom. Wat is het belangrijkste aandachtspunt in je advies?',o:['Een pensioenregeling is een structurele last; met deze solvabiliteit moet je toetsen of de premies en een koopsom houdbaar zijn','Backservice is altijd fiscaal verboden','De ratio\'s zijn niet relevant voor pensioenadvies'],a:0,u:'Een advies dat financieel niet houdbaar is voor de onderneming is geen passend advies. Bij een krappe solvabiliteit drukt een extra last (hogere premie, backservice) direct op de stabiliteit van het bedrijf.'},
+{t:'r',c:'erik',s:'ODV',q:'Hoe hoog is de jaarlijkse ODV-uitkering als Erik op 65 jaar laat ingaan?',o:['€ 16.500','€ 15.000','€ 13.750'],a:1,u:'Standaard 20 jaarlijkse termijnen; bij eerdere ingang wordt de periode tot de AOW-leeftijd erbij opgeteld: 20 + 2 = 22 termijnen.\n€ 330.000 / 22 = € 15.000.'},
+{t:'k',c:'erik',s:'ODV',q:'Wanneer moeten de ODV-uitkeringen uiterlijk ingaan als Erik zou willen wachten?',o:['Binnen twee maanden na het bereiken van de AOW-leeftijd','Uiterlijk vijf jaar na de AOW-leeftijd','Er is geen uiterste datum'],a:0,u:'De ODV-uitkeringen moeten uiterlijk binnen twee maanden na het bereiken van de AOW-leeftijd ingaan, en niet eerder dan vijf jaar vóór de AOW-leeftijd.'},
+{t:'k',c:'erik',s:'Eigen beheer',q:'Een kennis van Erik wil zijn pensioenaanspraak in eigen beheer gebruiken om een lijfrenterekening bij een bank te openen. Wat is het fiscale gevolg?',o:['Geen gevolg, dit is een toegestane omzetting','Dit geldt als afkoop: de volledige waarde wordt belast in box 1 en er is tot 20% revisierente verschuldigd','Alleen het rendement wordt belast in box 3'],a:1,u:'Pensioen in eigen beheer mag niet worden aangewend voor een lijfrenteproduct. Volgens het Centraal Aanspreekpunt Pensioenen is dat afkoop: belast als loon uit vroegere dienstbetrekking plus revisierente.'},
+{t:'r',c:'scheiding',s:'Verevening',q:'Op welk bedrag aan pensioenkapitaal heeft Linda recht volgens de standaardverevening?',o:['€ 29.000','€ 42.300','€ 31.800'],a:2,u:'Peildatum is de inschrijving van de scheiding, niet het verzoek.\nTijdens het huwelijk opgebouwd: € 84.600 − € 21.000 = € 63.600\nLinda krijgt 50%: € 31.800.\nA gebruikt de waarde bij het verzoek, B halveert het hele kapitaal.'},
+{t:'k',c:'scheiding',s:'Conversie',q:'Linda wil een eigen pensioenrecht dat losstaat van Bas. Wat geldt voor conversie?',o:['Linda kan dit op elk moment alleen aanvragen','Aanvragen binnen twee jaar na de scheiding, beide ex-partners en de uitvoerder moeten instemmen, en het is onherroepelijk','Na conversie behoudt Linda ook haar bijzonder partnerpensioen'],a:1,u:'Conversie vraag je binnen twee jaar na de scheiding aan, met instemming van beide ex-partners en de uitvoerder. Het is onomkeerbaar en het bijzonder nabestaandenpensioen vervalt.'},
+{t:'r',c:'scheiding',s:'Verevening',q:'Bas heeft ook een oude premievrije aanspraak van € 9.000 ouderdomspensioen per jaar, opgebouwd in 18 deelnemersjaren, waarvan 6 jaar tijdens het huwelijk. Hoeveel ouderdomspensioen krijgt Linda daaruit bij standaardverevening?',o:['€ 1.500','€ 3.000','€ 4.500'],a:0,u:'Tijdsevenredig: € 9.000 × 6/18 = € 3.000 opgebouwd tijdens het huwelijk. Linda krijgt de helft: € 1.500 per jaar.'},
+{t:'k',c:'fatima',s:'Waardeoverdracht',q:'Wie moet bij de uitgaande waardeoverdracht bijbetalen, en hoeveel?',o:['De oude werkgever, € 8.500','De nieuwe werkgever, € 8.500','Niemand'],a:0,u:'Uitgaand: de overdrachtswaarde (€ 104.500) is hoger dan de afkoopwaarde (€ 96.000). De oude werkgever moet het verschil van € 8.500 bijbetalen.'},
+{t:'k',c:'fatima',s:'Waardeoverdracht',q:'Mag de oude werkgever de waardeoverdracht weigeren?',o:['Ja, omdat er sprake is van een bijbetaling','Ja, omdat de bijbetaling meer dan 8% van de overdrachtswaarde is','Nee, de bijbetaling is niet hoger dan € 15.000'],a:2,u:'Weigeren mag alleen als de bijbetaling hoger is dan € 15.000 én meer is dan 10% van de overdrachtswaarde. € 8.500 haalt de eerste grens niet.'},
+{t:'k',c:'fatima',s:'Waardeoverdracht',q:'Wat gebeurt er bij de nieuwe uitvoerder?',o:['De nieuwe werkgever moet € 3.500 bijbetalen','De overdrachtswaarde is hoger dan de inkoopsom, dus het volledige bedrag wordt voor Fatima\'s pensioen gebruikt','Het verschil van € 3.500 gaat terug naar de oude werkgever'],a:1,u:'Binnenkomend: de overdrachtswaarde (€ 104.500) is hoger dan de inkoopsom (€ 101.000). Er is geen bijbetaling nodig en het hele bedrag gaat naar Fatima\'s pensioen.'},
+{t:'r',c:'sven',s:'Premie Wtp',q:'Hoeveel pensioenpremie wordt in 2026 voor Sven ingelegd?',o:['€ 33.622','€ 30.316','€ 26.098'],a:2,u:'Het pensioengevend salaris wordt afgetopt op € 137.800.\nPensioengrondslag: € 137.800 − € 19.172 = € 118.628\nPremie: 22% × € 118.628 = € 26.098.\nA vergeet de aftopping, B vergeet de franchise.'},
+{t:'r',c:'sven',s:'Nettolijfrente',q:'Sven wil voor het salaris boven de aftoppingsgrens een nettolijfrente opbouwen. Hoeveel mag hij in 2026 maximaal inleggen?',o:['€ 4.530','€ 5.130','€ 9.060'],a:0,u:'Uitgangspunt is het inkomen van het voorgaande jaar.\n€ 168.000 − € 137.800 = € 30.200\n15% × € 30.200 = € 4.530.\nB gebruikt ten onrechte het salaris van 2026.'},
+{t:'k',c:'sven',s:'Nettolijfrente',q:'Welke stelling over de nettolijfrente van Sven is juist?',o:['De inleg is aftrekbaar in box 1','De inleg is niet aftrekbaar, de waarde is vrijgesteld in box 3 en de uitkeringen zijn onbelast','De uitkeringen worden belast in box 1'],a:1,u:'Een nettolijfrente wordt uit netto-inkomen betaald. Het kapitaal is vrijgesteld in box 3 en de uitkeringen zijn onbelast. Afkoop leidt tot verlies van de vrijstelling.'},
+{t:'r',c:'ineke',s:'Uitruil',q:'Ineke ruilt op haar pensioendatum een deel van haar ouderdomspensioen uit, waarna € 19.500 ouderdomspensioen overblijft. Hoeveel partnerpensioen mag zij daarmee fiscaal maximaal krijgen?',o:['€ 16.800','€ 13.650','€ 12.000'],a:1,u:'Na uitruil mag het partnerpensioen maximaal 70% van het resterende ouderdomspensioen zijn: 70% × € 19.500 = € 13.650.\nA rekent met het ouderdomspensioen vóór uitruil.'},
+{t:'k',c:'ineke',s:'Keuzerechten',q:'Ineke overweegt ook om haar pensioen later te laten ingaan. Hoe lang mag zij uitstellen?',o:['Tot maximaal vijf jaar na de AOW-leeftijd','Tot maximaal twee jaar na de AOW-leeftijd','Uitstel is in de Wtp niet meer mogelijk'],a:0,u:'Uitstel is mogelijk tot maximaal vijf jaar na de AOW-leeftijd, als de regeling dat toelaat. De uitkering wordt dan hoger.'},
+{t:'r',c:'peter',s:'Afkoop lijfrente',q:'Peter koopt zijn lijfrenteverzekering af wegens arbeidsongeschiktheid. Hoeveel revisierente is hij verschuldigd?',o:['€ 0','€ 2.512','€ 12.800'],a:1,u:'Bij arbeidsongeschiktheid kan zonder revisierente worden afgekocht tot € 51.440 (2026). Over het meerdere is 20% verschuldigd.\n(€ 64.000 − € 51.440) × 20% = € 2.512.\nDe hele € 64.000 is daarnaast belast in box 1.'},
+{t:'k',c:'peter',s:'Afkoop lijfrente',q:'Peter wil ook de lijfrentespaarrekening van € 4.200 opnemen. Wat geldt?',o:['Afkoop als kleine lijfrente: geen revisierente, wel inkomstenbelasting','Volledig onbelast','20% revisierente en inkomstenbelasting'],a:0,u:'De waarde ligt onder de grens voor kleine lijfrenten van € 5.513 (2026). Er is geen revisierente, maar de afkoopsom is wel belast in box 1. Lijfrenten bij dezelfde aanbieder tel je bij elkaar op; deze staat bij een andere bank.'},
+{t:'k',c:'groenhuis',s:'Uitvoerders',q:'Welke pensioenuitvoerder past bij de wens van Groenhuis bv, en wat moet daarbij extra worden geregeld?',o:['Een PPI; risico\'s als overlijden en arbeidsongeschiktheid moeten bij een verzekeraar worden ondergebracht','Een ondernemingspensioenfonds; dat draagt alle risico\'s zelf','Een PPI; die verzekert zelf ook het overlijdensrisico'],a:0,u:'Een PPI voert alleen premieregelingen uit en mag zelf geen risico dragen. Voor risicodekkingen (partnerpensioen, premievrijstelling) werkt de PPI samen met een verzekeraar. Een eigen ondernemingspensioenfonds is voor 25 werknemers niet realistisch.'},
+{t:'k',c:'groenhuis',s:'Ondernemingsraad',q:'Welke rol heeft de ondernemingsraad bij de invoering van de pensioenregeling?',o:['Adviesrecht','Instemmingsrecht, omdat de regeling niet in een cao is geregeld','Geen, pensioen is een zaak tussen werkgever en uitvoerder'],a:1,u:'Volgens art. 27 WOR heeft de OR instemmingsrecht bij het invoeren, wijzigen of intrekken van een pensioenregeling, tenzij die inhoudelijk al in een cao is geregeld.'},
+{t:'k',c:'groenhuis',s:'Klachten',q:'Een werknemer van Groenhuis heeft een klacht over de PPI die de interne procedure niet heeft opgelost. Waar kan hij terecht?',o:['Bij het Kifid','Bij de Geschilleninstantie Pensioenfondsen','Bij de ondernemingsraad'],a:0,u:'Een PPI valt onder de Wft. Klachten over Wft-instellingen (verzekeraars, PPI\'s) gaan na de interne procedure naar het Kifid. De GIP is voor pensioenfondsen.'}
+];
+Q.forEach((x,i)=>{x.id=i;x.p=(x.c||x.pg)?2:1});
+const FC=[
+['Cijfers 2026','AOW-franchise 2026',"€ 19.172 (minimaal 100/75 × AOW, middelloon). Eindloonregelingen: € 21.694 (100/66,28)."],
+['Cijfers 2026','Maximaal pensioengevend salaris 2026',"€ 137.800. Daarboven alleen nettopensioen of nettolijfrente."],
+['Cijfers 2026','Maximale jaarruimte 2026',"€ 35.589 = 30% × (€ 137.800 − € 19.172), afgerond in het voordeel."],
+['Cijfers 2026','Maximale reserveringsruimte 2026',"€ 42.753, over niet-benutte jaarruimte van de afgelopen 10 jaar."],
+['Cijfers 2026','Fiscale premiegrens Wtp',"30% van de pensioengrondslag (ouderdomspensioen, werkgever + werknemer). Tot 1-1-2037 max. 33% voor compensatie."],
+['Cijfers 2026','Tijdelijke oudedagslijfrente: maximum per jaar',"Bruto € 27.192; netto (nettolijfrente) € 13.732."],
+['Cijfers 2026','Afkoop lijfrente bij AO: grens zonder revisierente',"€ 51.440 (of hoger gemiddeld inkomen over de 2 jaar ervoor). Over het meerdere 20% revisierente."],
+['Cijfers 2026','Kleine lijfrente: grens',"Afkoopwaarde < € 5.513. Geen revisierente, wel IB. Lijfrenten bij dezelfde aanbieder optellen."],
+['Cijfers 2026','Vrijstelling KEW / SEW / BEW',"€ 207.500 per persoon (partners samen € 415.000), eenmalig, beperkt tot de eigenwoningschuld."],
+['Cijfers 2026','Vrijstelling kapitaalverzekering Brede Herwaardering',"€ 123.428 per persoon in box 3 (polissen 1992 tot en met 2000, niet verlengd of verhoogd)."],
+['Cijfers 2026','Overbruggingslijfrente: maximum per jaar',"€ 63.288 (alleen overgangsrecht, alleen verzekerd)."],
+['Cijfers 2026','Revisierente',"Maximaal 20% van de waarde in het economisch verkeer (bij afkoop: de afkoopwaarde)."],
+['Eerste pijler','AOW-opbouw',"2% per verzekerd jaar tussen 17 jaar en de AOW-leeftijd (50 jaar = 100%). Koppeling: 1 jaar extra levensverwachting = 8 maanden later AOW."],
+['Eerste pijler','Financiering AOW',"Omslagstelsel: premies van werkenden betalen de uitkeringen van datzelfde jaar."],
+['Eerste pijler','Anw: wanneer recht?',"Nabestaande verzorgt een kind < 18 jaar, of is minimaal 45% arbeidsongeschikt. Ook ongehuwd samenwonenden."],
+['Eerste pijler','Anw: korting op inkomen',"Arbeidsinkomen: eerst 50% minimumloon vrij, daarboven 2/3 korten. WW/WIA volledig korten. Partnerpensioen NIET korten."],
+['Eerste pijler','IVA',"80%+ én duurzaam AO. 75% van het loon (max. maximumdagloon). Inkomsten naast IVA voor 70% gekort."],
+['Eerste pijler','WGA loongerelateerd (LGU)',"Eerste 2 maanden 75%, daarna 70% van (oud loon − nieuw loon). Referte-eis 26 van 36 weken; duur 3 tot 24 maanden."],
+['Eerste pijler','WGA loonaanvulling',"Als ≥ 50% van de RVC benut: 70% × (oud loon − RVC)."],
+['Eerste pijler','WGA vervolguitkering per AO-klasse',"Bij < 50% RVC benut, % van minimumloon: 35-45% → 28%; 45-55% → 35%; 55-65% → 42%; 65-80% → 50,75%; 80-100% → 70%."],
+['Eerste pijler','Minder dan 35% arbeidsongeschikt',"Geen WIA. Werkgever en werknemer zoeken passend werk."],
+['Tweede pijler','Drie Wtp-premieregelingen',"Solidaire premieregeling, flexibele premieregeling, premie-uitkeringsovereenkomst (alleen verzekeraar of PPI)."],
+['Tweede pijler','Solidaire premieregeling: kenmerken',"Collectief beleggen, rendement eerst per cohort, verplichte solidariteitsreserve (max. 15%), variabele uitkering, géén shoprecht."],
+['Tweede pijler','Flexibele premieregeling: kenmerken',"Lifecycle met keuze beleggingsprofiel, risicodelingsreserve optioneel (verplicht bij verplicht bpf), keuze vaste of variabele uitkering, wél shoprecht."],
+['Tweede pijler','Premie-uitkeringsovereenkomst: bijzonder',"Geen risicodeling of reserve. In de laatste 15 jaar vóór AOW-leeftijd al omzetten in een vaste uitkering."],
+['Tweede pijler','Partnerpensioen in de Wtp',"Risicobasis; max. 50% van het pensioengevend salaris (zonder franchise), los van diensttijd."],
+['Tweede pijler','Wezenpensioen in de Wtp',"Max. 20% van het pensioengevend salaris per kind, volle wees 40%; tot max. 25 jaar."],
+['Tweede pijler','Uitloopdekking na uitdiensttreding',"3 of 6 maanden premievrij; daarna door tijdens WW of ZW; daarna via uitruil uit het eigen kapitaal."],
+['Tweede pijler','Partnerbegrip Wtp',"Huwelijk, geregistreerd partnerschap of gezamenlijke huishouding (notarieel samenlevingscontract of samenlevingsverklaring van beiden). Meerderjarig, geen bloedverwant 1e/2e graad rechte lijn."],
+['Tweede pijler','Uitruil OP naar PP op pensioendatum',"Partnerpensioen max. 70% van het resterende ouderdomspensioen."],
+['Tweede pijler','Bedrag ineens',"Max. 10% van het pensioenkapitaal, naar verwachting vanaf 1-1-2029. Niet te combineren met hoog/laag."],
+['Tweede pijler','Uitstel pensioendatum',"Tot max. 5 jaar na de AOW-leeftijd."],
+['Tweede pijler','Bijspaarruimte',"30% × pensioengrondslag − werkgeversinleg."],
+['Tweede pijler','Wachttijd vs drempelperiode',"Wachttijd afgeschaft. Drempelperiode max. 8 weken: daarna opbouw met terugwerkende kracht (niet voor nabestaanden- en AO-dekking)."],
+['Tweede pijler','Informatieplicht werkgever',"Binnen 1 maand melden of er pensioen is. Vergeten terwijl collega's het wel hebben = onherroepelijk aanbod."],
+['Tweede pijler','Startbrief uitvoerder',"Binnen 3 maanden, via Pensioen 1-2-3. Laag 1: 5 minuten, max. dubbelzijdig A4."],
+['Tweede pijler','Instemmingsrecht OR',"Bij invoeren, wijzigen of intrekken pensioenregeling (art. 27 WOR), tenzij al in cao of verplicht bpf geregeld. OR verplicht vanaf 50 werknemers."],
+['Tweede pijler','Max. opbouwpercentage oud stelsel',"Middelloon 1,875%, eindloon 1,657%."],
+['Tweede pijler','Eerbiedigende werking (art. 220e Pw)',"Premieregeling met leeftijdsstaffel per 1-7-2023 bij verzekeraar of PPI (niet fonds) mag voor bestaande deelnemers na 2027 doorlopen. Nieuwe werknemers: vlakke premie."],
+['Tweede pijler','Invaren',"Uiterlijk 1-1-2028. Norm bij fondsen, geen individueel bezwaarrecht. Standaardmethode: voorziening × dekkingsgraad."],
+['Tweede pijler','Ambitie middelloon omrekenen naar Wtp',"(opbouw% / 1,875%) × 30%. Bijv. 1,5% → 80% × 30% = 24%."],
+['Uitvoerders','PPI',"Alleen beschikbare premieregelingen, draagt geen risico (geen PP, AO, levenslange uitkering): extern verzekeren. Sterftewinst = bonus bij leven."],
+['Uitvoerders','Toelating fonds, verzekeraar, PPI',"Fonds: geen vergunning, inschrijving DNB (APF wel vergunning). Verzekeraar: vergunning DNB (Wft). PPI: vergunning DNB (Wft + Pw)."],
+['Uitvoerders','ABTN',"Verplicht voor pensioenfondsen (art. 145 Pw). Verzekeraars en PPI's niet; wel een implementatieplan Wtp."],
+['Uitvoerders','APF',"Sinds 2016, collectiviteitskringen met ringfencing: solidariteit binnen een kring, niet ertussen. Niet voor werkgevers met verplicht bpf."],
+['Uitvoerders','Asset pooling (APF)',"Plus: schaalvoordeel, lagere kosten, meer beleggingscategorieën. Min: minder flexibiliteit per kring, complexer, minder transparant."],
+['Uitvoerders','Werkingssfeer bpf',"Feitelijke werkzaamheden beslissen, niet de naam of KvK. Niet aangesloten = premies met terugwerkende kracht."],
+['Uitvoerders','Taakafbakening pensioenfonds',"Alleen tweede pijler; geen lijfrenten; vrijwillige modules alleen als aanvulling op de eigen basisregeling."],
+['Uitvoerders','Uitdiensttreding per uitvoerder',"Fonds: slapersrecht. Verzekeraar: premievrije polis. PPI: vermogen blijft, risicodekking stopt."],
+['Derde pijler','Oudedagslijfrente: ingang en looptijd',"Uiterlijk 5 jaar na AOW-leeftijd. Verzekerd: levenslang. Bancair: min. 20 jaar vanaf AOW-leeftijd + jaren vóór de AOW-leeftijd."],
+['Derde pijler','Nabestaandenlijfrente: looptijd',"Verzekerd: niet-bloedverwant 1%-sterftekans; bloedverwant tot 30 jaar. Bancair: niet-bloedverwant min. 5 jaar; bloedverwant < 30: tot 30 (min. 5) of min. 20 jaar; 30+: min. 20 jaar."],
+['Derde pijler','Jaarruimte Wtp-formule',"30% × premiegrondslag − betaalde pensioenpremie (vorig jaar)."],
+['Derde pijler','Jaarruimte oud stelsel',"30% × premiegrondslag − 6,27 × factor A. Factor A staat op het UPO."],
+['Derde pijler','Premiegrondslag jaarruimte',"Vorig jaar: winst vóór ondernemersaftrek + loon (incl. bijtelling auto) + ROW + periodieke uitkeringen, max. € 137.800, min € 19.172."],
+['Derde pijler','Overlijden in uitkeringsfase: verzekerd vs bancair',"Verzekerd: vervalt aan verzekeraar (tenzij 2e verzekerde). Bancair: saldo naar de erfgenamen."],
+['Derde pijler','KEW-voorwaarden vrijstelling',"Aflossen eigenwoningschuld, jaarlijks premie, hoogste premie ≤ 10 × laagste (bandbreedte), eenmalig."],
+['Derde pijler','Overlijdensrisicoverzekering fiscaal',"Box 3 zonder waarde, premie niet aftrekbaar, uitkering onbelast voor IB (mogelijk erfbelasting)."],
+['Derde pijler','Pré-Brede Herwaardering lijfrente',"Premie tot 16-10-1990 / koopsom tot 1-1-1992. Afkoop: IB maar geen revisierente."],
+['Specifiek','Waardeoverdracht weigeren',"Werkgever mag weigeren als bijbetaling > € 15.000 ÉN > 10% van de overdrachtswaarde."],
+['Specifiek','Rekenrente waardeoverdracht',"Wettelijk: DNB-rentetermijnstructuur 25 jaar per 1 oktober (2,325% voor 2025). Lager = hogere waarde."],
+['Specifiek','Opbouw vóór 8 juli 1994',"Geen afdwingbaar recht op waardeoverdracht (art. 73 Pw). Wel inkoop dienstjaren als oude opbouw niet beter was."],
+['Specifiek','Collectieve waardeoverdracht',"Art. 83 Pw: informeren met bezwaarrecht, actuarieel evenwichtig, melding DNB 3 maanden vooraf."],
+['Specifiek','Scheiding: ouderdomspensioen',"Wvps: 50% van de opbouw tijdens het huwelijk. Peildatum: inschrijving scheiding. Klein pensioen < € 500 niet verdeeld."],
+['Specifiek','Scheiding: partnerpensioen',"Bijzonder partnerpensioen (art. 57 Pw) over het hele opgebouwde PP (ontslagfictie). Niet bij scheiding van tafel en bed of risicobasis."],
+['Specifiek','Conversie',"Eigen OP voor ex-partner. Binnen 2 jaar aanvragen, beide ex-partners + uitvoerder akkoord, onherroepelijk; bijzonder PP vervalt."],
+['Specifiek','Nettolijfrente: maximale inleg',"15% × (inkomen vorig jaar − € 137.800). Inleg tot 5 jaar na AOW-leeftijd."],
+['Specifiek','Nettopensioen fiscaal',"Premie uit nettoloon, werkgeversbijdrage = loon (ook aan niet-deelnemers aanbieden), vrij in box 3, uitkering onbelast. Geen afkoop."],
+['Onderneming','Solvabiliteit (owned capital ratio)',"Eigen vermogen / totaal vermogen × 100%. Norm ≥ 50%. (Variant EV / VV: norm ≥ 100%.)"],
+['Onderneming','Current ratio',"Vlottende activa / kortlopende schulden. Gezond: 1,5 tot 2."],
+['Onderneming','Quick ratio',"(Vlottende activa − voorraad) / kortlopende schulden. Gezond: ≥ 1."],
+['Onderneming','Nettowerkkapitaal',"Vlottende activa − kort vreemd vermogen. Negatief = cashflowprobleem."],
+['Onderneming','REV, RVV, RTV',"REV = winst / EV. RVV = rente / VV. RTV = (winst + belasting + rente) / TV."],
+['Onderneming','IAS 19',"Beursgenoteerd EU. DB: tekort als voorziening, actuariële resultaten via OCI. DC: premie als last, tenzij werkgever verwachtingen wekt."],
+['Onderneming','RJ 273',"Niet-beursgenoteerd NL: geen DB/DC-onderscheid, premie als last, voorziening alleen voor aanvullende verplichtingen."],
+['Onderneming','COSO ERM 2017: vijf thema\'s',"Governance en cultuur; strategie en doelstelling; prestatiemanagement; review en evaluatie; informatie, communicatie en rapportage."],
+['Onderneming','Risk appetite vs risk tolerance',"Appetite: hoeveel risico je wilt nemen. Tolerance: hoeveel je kunt dragen zonder de continuïteit te bedreigen."],
+['Onderneming','Overgang van onderneming en pensioen',"Art. 7:664 BW: verkrijger met eigen regeling mag die aanbieden. Aandelenoverdracht = geen overgang."],
+['Onderneming','Aansprakelijkheid vof, maatschap, cv',"Vof: hoofdelijk. Maatschap: gelijk deel. Cv: beherend hoofdelijk, stil alleen inbreng."],
+['Dga','Wanneer is iemand dga voor de Pw?',"Direct of indirect min. 10% van het stemgerechtigde kapitaal. Pw geldt dan niet (behalve verplicht bpf). Wel Wet LB en Wvps."],
+['Dga','Gebruikelijk loon',"Hoogste van: meest vergelijkbare dienstbetrekking, hoogste loon in de (verbonden) bv's, of € 56.000. Aanmerkelijk belang vanaf 5%."],
+['Dga','Pensioen in eigen beheer: drie keuzes (2017)',"Bevriezen, afkopen met korting (34,5% / 25% / 19,5% in 2017/18/19), of omzetten in ODV."],
+['Dga','Afkopen, belenen, prijsgeven',"Onzuivere handeling: volledige waarde in box 1 + 20% revisierente. Ook PEB naar lijfrente = afkoop."],
+['Dga','ODV-uitkering',"Uiterlijk 2 maanden na AOW-leeftijd, niet eerder dan 5 jaar ervoor. 20 termijnen + jaren vóór AOW-leeftijd. Oprenten met U-rendement."],
+['Dga','Dga en arbeidsongeschiktheid',"Geen WIA/ZW/WW. Bv betaalt 2 jaar loon door. Oplossing: AOV + premievrijstelling bij AO."],
+['Dga','Scheiding dga met PEB',"HR 2007: dga moet deel ex-partner veiligstellen (afstorten), tenzij continuïteit bv in gevaar."],
+['Advies en toezicht','Eerste stap adviestraject',"Adviesruimte bepalen: cao? verplicht bpf? beroepspensioenregeling? dispensatie mogelijk?"],
+['Advies en toezicht','Vier fasen adviestraject',"Inventarisatie, analyse, advies, nazorg. Dossier reproduceerbaar, inclusief verworpen alternatieven."],
+['Advies en toezicht','AFM vs DNB',"AFM: gedrag en klantbescherming (Wft). DNB: prudentieel, financiële soliditeit uitvoerders."],
+['Advies en toezicht','Klacht over verzekeraar of PPI',"Eerst interne procedure, dan Kifid (of rechter)."],
+['Advies en toezicht','Klacht over pensioenfonds',"Eerst interne procedure, dan GIP (sinds 1-1-2024) met Ombudsman Pensioenen; bindend advies tenzij indiener anders kiest."],
+['Advies en toezicht','Welke rechter bij pensioen?',"Meestal kantonrechter. Besluiten toezichthouder: rechtbank Rotterdam. Medezeggenschap: Ondernemingskamer Amsterdam."],
+['Advies en toezicht','RVU-drempelvrijstelling (2026)',"Alleen zware beroepen, max. 3 jaar vóór AOW-leeftijd, tot netto AOW alleenstaande. Heffing alleen over het deel boven de drempel."]
+];
+const FCAT=['alles',...new Set(FC.map(c=>c[0])),'nog'];
+let known=new Set(store0('wftp-fc-known')),nog=new Set(store0('wftp-fc-nog'));
+function store0(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+const FS={cat:'alles',list:[],pos:0,flip:false};
+const L='ABCD';
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let fout=new Set(store.get('wftp-fout',[]));
+const F=[['alles','Alles',x=>true],['r','Rekenvragen',x=>x.t==='r'],['k','Meerkeuze (kennis)',x=>x.t==='k'&&!x.c&&!x.pg],['c','Casusvragen',x=>!!x.c||!!x.pg],['f','Mijn fouten',x=>fout.has(x.id)]];
+const S={mode:'oefen',filter:'alles',list:[],pos:0,ans:{},done:false,end:0,tick:null};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function units(qs){const g={},out=[];qs.forEach(x=>{if(x.c){if(!g[x.c]){g[x.c]=[];out.push(g[x.c])}g[x.c].push(x.id)}else out.push([x.id])});return out}
+function buildOefen(){const fn=F.find(f=>f[0]===S.filter)[2];S.list=shuf(units(Q.filter(fn))).flat();S.pos=0;S.ans={};S.done=false}
+function buildExam(){
+ const kb=shuf(Q.filter(x=>!x.c&&!x.pg)).slice(0,22).map(x=>x.id);
+ const pg=shuf(Q.filter(x=>x.pg))[0].id;
+ let vc=[];for(const u of shuf(units(Q.filter(x=>x.c)))){if(vc.length>=25)break;vc=vc.concat(u)}
+ vc=vc.slice(0,25);
+ S.list=[...kb,pg,...vc];S.pos=0;S.ans={};S.done=false;S.end=Date.now()+135*60000;
+ clearInterval(S.tick);S.tick=setInterval(()=>{if(S.done)return clearInterval(S.tick);if(Date.now()>=S.end){finish();}else info()},1000);
+}
+function saveFc(){store.set('wftp-fc-known',[...known]);store.set('wftp-fc-nog',[...nog])}
+function buildFlash(){FS.list=shuf(FC.map((c,i)=>i).filter(i=>FS.cat==='alles'||(FS.cat==='nog'?nog.has(i):FC[i][0]===FS.cat)));FS.pos=0;FS.flip=false}
+function fcLabel(c){return c==='alles'?'Alle kaarten':c==='nog'?'Nog te leren':c}
+function fcCount(c){return c==='alles'?FC.length:c==='nog'?nog.size:FC.filter(x=>x[0]===c).length}
+function fchips(){const el=$('#chips');el.hidden=false;el.innerHTML=FCAT.map(c=>`<button data-fc="${c}" aria-pressed="${FS.cat===c}">${fcLabel(c)}<span class="n">${fcCount(c)}</span></button>`).join('')}
+function fcard(){
+ const el=$('#card');
+ if(!FS.list.length){el.innerHTML=`<p class="q">Geen kaarten in deze stapel.</p><p class="empty">${FS.cat==='nog'?'Je hebt nog geen kaarten als Nog niet gemarkeerd. Goed bezig!':'Kies een andere stapel.'}</p>`;return}
+ if(FS.pos>=FS.list.length){el.innerHTML=`<p class="q">Stapel doorgewerkt</p><p>${nog.size?`Er staan nog ${nog.size} kaarten op Nog te leren.`:'Alle kaarten gekend. Doe morgen nog een ronde om het vast te houden.'}</p><div class="nav">${nog.size?'<button class="btn pri" id="fc-nog">Herhaal Nog te leren</button>':''}<button class="btn" id="fc-again">Stapel opnieuw schudden</button></div>`;return}
+ const c=FC[FS.list[FS.pos]];
+ el.innerHTML=`<div class="meta"><span>Kaart ${FS.pos+1} van ${FS.list.length}</span><span class="tag">${c[0]}</span>${nog.has(FS.list[FS.pos])?'<span class="tag r">Nog te leren</span>':''}</div><button class="fc" id="fc-flip" aria-label="Kaart omdraaien"><div class="side">${FS.flip?'Antwoord':'Weet je het?'}</div><div class="front">${c[1]}</div>${FS.flip?`<div class="back">${c[2]}</div>`:'<span class="hint">tik of spatie om om te draaien</span>'}</button>${FS.flip?'<div class="fcbtns"><button class="btn no" id="fc-no">Nog niet <span class="n">(1)</span></button><button class="btn yes" id="fc-yes">Wist ik <span class="n">(2)</span></button></div>':''}<div class="nav"><button class="btn" id="fc-prev" ${FS.pos?'':'disabled'}>Vorige</button><button class="btn" id="fc-skip">Overslaan</button></div>`;
+}
+function fside(){
+ const pct=Math.round(known.size/FC.length*100);
+ $('#side').innerHTML=`<div class="panel"><h3>Voortgang flashcards</h3><div class="score">${known.size}<small> / ${FC.length} gekend</small></div><div class="bar"><i style="width:${pct}%"></i></div><p class="small">${nog.size} ${nog.size===1?'kaart':'kaarten'} op Nog te leren. Die komen in deze ronde een paar kaarten later terug.</p><button class="btn" id="fc-again" style="margin-top:12px;width:100%">Stapel opnieuw schudden</button><button class="btn" id="fc-reset" style="margin-top:8px;width:100%">Voortgang wissen</button></div><div class="panel"><h3>Zo werkt het</h3><p class="small">Lees de voorkant, zeg het antwoord hardop en draai dan om. Eerlijk kiezen: Nog niet als je twijfelde. Toetsen: spatie = omdraaien, 1 = nog niet, 2 = wist ik.</p></div>`;
+}
+function fanswer(ok){const i=FS.list[FS.pos];if(ok){known.add(i);nog.delete(i)}else{nog.add(i);known.delete(i);FS.list.splice(Math.min(FS.pos+4,FS.list.length),0,i)}saveFc();FS.pos++;FS.flip=false;render()}
+function pts(){let g=0,t=0;S.list.forEach(id=>{const x=Q[id];t+=x.p;if(S.ans[id]===x.a)g+=x.p});return{g,t}}
+function chips(){
+ if(S.mode==='flash')return fchips();
+ const el=$('#chips');
+ if(S.mode==='examen'){el.innerHTML='';el.hidden=true;return}
+ el.hidden=false;
+ el.innerHTML=F.map(f=>`<button data-f="${f[0]}" aria-pressed="${S.filter===f[0]}">${f[1]}<span class="n">${Q.filter(f[2]).length}</span></button>`).join('');
+}
+function info(){
+ const el=$('#examinfo');
+ if(S.mode!=='examen'){el.hidden=true;return}
+ el.hidden=false;
+ const ms=Math.max(0,S.end-Date.now()),m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;
+ const n=Object.keys(S.ans).length;
+ el.innerHTML=S.done?`<div><b>Ingeleverd</b>bekijk de uitwerking per vraag</div>`:`<div><b>${m}:${String(s).padStart(2,'0')}</b>resterende tijd</div><div><b>${n} / ${S.list.length}</b>beantwoord</div><div><b>74 punten</b>22 kennis · 1 PG · 25 casus</div><div><b>68%</b>cesuur, 51 punten nodig</div>`;
+}
+function card(){
+ if(S.mode==='flash')return fcard();
+ const el=$('#card');
+ if(!S.list.length){el.innerHTML=`<p class="q">Geen vragen in deze selectie.</p><p class="empty">${S.filter==='f'?'Je hebt nog geen vragen fout beantwoord. Fout beantwoorde vragen komen hier vanzelf terecht.':'Kies een andere selectie.'}</p>`;return}
+ const id=S.list[S.pos],x=Q[id],ch=S.ans[id],show=S.mode==='oefen'?ch!==undefined:S.done;
+ const kind=x.pg?'<span class="tag c">Professioneel gedrag</span>':x.c?'<span class="tag c">Casus</span>':'';
+ const typ=x.t==='r'?'<span class="tag r">Rekenvraag</span>':'<span class="tag">Kennis en begrip</span>';
+ const cs=x.c?`<div class="casus"><b>${C[x.c].n}</b>${C[x.c].t}</div>`:'';
+ const opts=x.o.map((o,i)=>{let c='opt';if(show){if(i===x.a)c+=' good';else if(i===ch)c+=' wrong'}else if(i===ch)c+=' sel';return `<button class="${c}" data-o="${i}" ${show?'disabled':''}><span class="k">${L[i]}</span><span>${o}</span></button>`}).join('');
+ let fb='';
+ if(show){const ok=ch===x.a;fb=`<div class="fb ${ok?'ok':'bad'}"><strong>${ch===undefined?'Niet beantwoord':ok?'Goed':'Fout'} · juiste antwoord ${L[x.a]}</strong><p>${x.u.replace(/\n/g,'<br>')}</p></div>`}
+ const last=S.pos===S.list.length-1;
+ const nextBtn=S.mode==='examen'&&!S.done&&last?'<button class="btn pri" id="submit">Examen inleveren</button>':`<button class="btn pri" id="next" ${last?'disabled':''}>Volgende vraag</button>`;
+ el.innerHTML=`<div class="meta"><span>Vraag ${S.pos+1} van ${S.list.length}</span>${typ}${kind}<span>${x.s}</span><span>${x.p} ${x.p>1?'punten':'punt'}</span></div>${cs}<h2 class="q">${x.q}</h2><div class="opts">${opts}</div>${fb}<div class="nav"><button class="btn" id="prev" ${S.pos?'':'disabled'}>Vorige</button>${nextBtn}</div>`;
+}
+function side(){
+ if(S.mode==='flash')return fside();
+ const el=$('#side');
+ const{g,t}=pts();
+ const map=`<div class="map">${S.list.map((id,i)=>{const x=Q[id],a=S.ans[id];let c='';if(a!==undefined){c=(S.mode==='oefen'||S.done)?(a===x.a?'g':'w'):'a'}else if(S.done)c='w';return `<button class="${c}${i===S.pos?' cur':''}" data-i="${i}" aria-label="Vraag ${i+1}">${i+1}</button>`}).join('')}</div>`;
+ if(S.mode==='oefen'){
+  const n=Object.keys(S.ans).length,good=S.list.filter(id=>S.ans[id]===Q[id].a).length;
+  const pct=n?Math.round(good/n*100):0;
+  el.innerHTML=`<div class="panel"><h3>Deze sessie</h3><div class="score">${good}<small> / ${n} goed</small></div><div class="bar"><i style="width:${pct}%"></i><u></u></div><p class="small">${n?pct+'% goed; de streep staat op de cesuur van 68%.':'Kies een antwoord om te beginnen.'}</p><p class="small" style="margin-top:8px">${fout.size} ${fout.size===1?'vraag':'vragen'} in Mijn fouten</p><button class="btn" id="restart" style="margin-top:12px;width:100%">Opnieuw schudden</button></div><div class="panel"><h3>Vragenkaart</h3>${map}<div class="legend"><span>groen = goed</span><span>rood = fout</span></div></div>`;
+ }else if(S.done){
+  const pc=Math.round(g/t*1000)/10,pass=g>=Math.ceil(t*.68);
+  const by={};S.list.forEach(id=>{const x=Q[id],k=x.pg?'Professioneel gedrag':x.c?'Casusvragen':'Kennis en begrip';by[k]=by[k]||[0,0];by[k][1]+=x.p;if(S.ans[id]===x.a)by[k][0]+=x.p});
+  el.innerHTML=`<div class="panel result"><h3>Uitslag</h3><div class="big">${g}<small style="font-size:22px;color:var(--mut)"> / ${t}</small></div><span class="verdict ${pass?'y':'n'}">${pass?'Geslaagd':'Niet geslaagd'} · ${pc}%</span><div class="bar"><i style="width:${g/t*100}%"></i><u></u></div><div class="rows">${Object.entries(by).map(([k,v])=>`<div class="row"><span>${k}</span><span>${v[0]} / ${v[1]}</span></div>`).join('')}</div><button class="btn pri" id="newexam" style="margin-top:14px;width:100%">Nieuw proefexamen</button></div><div class="panel"><h3>Vragenkaart</h3>${map}</div>`;
+ }else{
+  el.innerHTML=`<div class="panel"><h3>Vragenkaart</h3>${map}<div class="legend"><span>gekleurd = beantwoord</span></div><button class="btn pri" id="submit2" style="margin-top:14px;width:100%">Examen inleveren</button><p class="small" style="margin-top:8px">Je kunt antwoorden wijzigen tot je inlevert. Uitwerkingen zie je daarna.</p></div>`;
+ }
+}
+function render(){chips();info();card();side()}
+function finish(){
+ S.done=true;clearInterval(S.tick);
+ S.list.forEach(id=>{if(S.ans[id]===Q[id].a)fout.delete(id);else fout.add(id)});store.set('wftp-fout',[...fout]);
+ S.pos=0;render();
+}
+function setMode(m){
+ S.mode=m;['oefen','examen','flash'].forEach(x=>$('#m-'+x).setAttribute('aria-pressed',m===x));
+ if(m==='oefen'){clearInterval(S.tick);buildOefen()}else if(m==='flash'){clearInterval(S.tick);buildFlash()}else buildExam();render();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='m-oefen')return setMode('oefen');
+ if(b.id==='m-examen')return setMode('examen');
+ if(b.id==='m-flash')return setMode('flash');
+ if(b.dataset.fc){FS.cat=b.dataset.fc;buildFlash();return render()}
+ if(b.id==='fc-flip'){FS.flip=!FS.flip;return render()}
+ if(b.id==='fc-yes')return fanswer(true);
+ if(b.id==='fc-no')return fanswer(false);
+ if(b.id==='fc-skip'){FS.pos++;FS.flip=false;return render()}
+ if(b.id==='fc-prev'){FS.pos--;FS.flip=false;return render()}
+ if(b.id==='fc-again'){buildFlash();return render()}
+ if(b.id==='fc-nog'){FS.cat='nog';buildFlash();return render()}
+ if(b.id==='fc-reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Klik nog een keer';return}known.clear();nog.clear();saveFc();buildFlash();return render()}
+ if(b.dataset.f){S.filter=b.dataset.f;buildOefen();return render()}
+ if(b.dataset.o!==undefined){
+  const id=S.list[S.pos];S.ans[id]=+b.dataset.o;
+  if(S.mode==='oefen'){if(S.ans[id]===Q[id].a)fout.delete(id);else fout.add(id);store.set('wftp-fout',[...fout])}
+  return render();
+ }
+ if(b.dataset.i!==undefined){S.pos=+b.dataset.i;render();return $('#card').scrollIntoView({block:'nearest'})}
+ if(b.id==='next'){S.pos++;render();return $('#card').scrollIntoView({block:'nearest'})}
+ if(b.id==='prev'){S.pos--;return render()}
+ if(b.id==='restart'){buildOefen();return render()}
+ if(b.id==='newexam')return setMode('examen');
+ if(b.id==='submit'||b.id==='submit2'){const open=S.list.length-Object.keys(S.ans).length;const m=$('#card');if(open&&!b.dataset.sure){b.dataset.sure=1;b.textContent=`${open} open, toch inleveren?`;return}return finish()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea'))return;
+ if(S.mode==='flash'){
+  const live=FS.pos<FS.list.length;
+  if(e.key===' '&&live){e.preventDefault();FS.flip=!FS.flip;render()}
+  else if(e.key==='1'&&FS.flip&&live)fanswer(false);
+  else if(e.key==='2'&&FS.flip&&live)fanswer(true);
+  else if(e.key==='ArrowRight'&&live){FS.pos++;FS.flip=false;render()}
+  else if(e.key==='ArrowLeft'&&FS.pos>0){FS.pos--;FS.flip=false;render()}
+  return;
+ }
+ const k=e.key.toUpperCase(),i=L.indexOf(k);
+ if(i>=0&&i<4){const o=document.querySelector(`.opt[data-o="${i}"]:not(:disabled)`);if(o)o.click()}
+ if(e.key==='ArrowRight'&&S.pos<S.list.length-1){S.pos++;render()}
+ if(e.key==='ArrowLeft'&&S.pos>0){S.pos--;render()}
+});
+buildOefen();render();
+}
+</script>
+</body>
+</html>
